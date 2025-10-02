@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>KURINJI'S — E‑Commerce Dresses</title>
+  <meta name="description" content="A simple, responsive e‑commerce template for selling dresses.">
+  <style>
+    :root{--accent:#e91e63;--bg:#f7f7fb;--card:#ffffff;--muted:#6b7280}
+    *{box-sizing:border-box}
+    body{font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial; margin:0; background:var(--bg); color:#111}
+    header{background:linear-gradient(90deg, #fff 0%, #fff 60%, rgba(233,30,99,0.03) 100%);padding:18px 24px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #eef0f4}
+    .logo{display:flex;align-items:center;gap:12px;font-weight:700}
+    .logo .mark{width:42px;height:42px;border-radius:8px;background:var(--accent);display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:18px}
+    nav{display:flex;gap:14px;align-items:center}
+    nav a{color:var(--muted);text-decoration:none;font-weight:600}
+    .controls{display:flex;gap:12px;align-items:center}
+    .search{display:flex;align-items:center;background:#fff;padding:8px;border-radius:10px;box-shadow:0 1px 3px rgba(16,24,40,0.04)}
+    .search input{border:0;outline:none;width:220px;font-size:14px}
+    .btn{background:var(--accent);color:#fff;padding:10px 14px;border-radius:10px;border:0;cursor:pointer;font-weight:700}
+    main{max-width:1200px;margin:28px auto;padding:0 20px}
+    .hero{display:grid;grid-template-columns:1fr 360px;gap:20px;padding:22px;background:linear-gradient(180deg,#fff,#fff);border-radius:14px}
+    .hero h1{margin:0;font-size:28px}
+    .hero p{color:var(--muted);margin-top:8px}
+    .filters{display:flex;gap:12px;margin-top:14px}
+    .filters select{padding:8px;border-radius:8px;border:1px solid #e6e7eb;background:#fff}
+    .product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px;margin-top:22px}
+    .card{background:var(--card);border-radius:12px;padding:12px;box-shadow:0 6px 18px rgba(16,24,40,0.06);display:flex;flex-direction:column}
+    .card img{width:100%;height:300px;object-fit:cover;border-radius:10px}
+    .meta{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+    .meta .title{font-weight:700}
+    .price{font-weight:800;color:var(--accent)}
+    .actions{display:flex;gap:8px;margin-top:10px}
+    .muted{color:var(--muted);font-size:13px}
+    /* Cart */
+    .cart-btn{position:relative}
+    .cart-count{position:absolute;right:-8px;top:-8px;background:#111;color:#fff;border-radius:999px;padding:4px 8px;font-size:12px}
+    .cart-drawer{position:fixed;right:20px;top:72px;width:360px;max-height:72vh;background:#fff;border-radius:12px;box-shadow:0 20px 60px rgba(16,24,40,0.2);overflow:auto;padding:14px;transform:translateX(120%);transition:transform .25s}
+    .cart-drawer.open{transform:translateX(0)}
+    .cart-item{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed #eef0f4}
+    .cart-item img{width:64px;height:64px;object-fit:cover;border-radius:8px}
+    .qty{display:flex;gap:6px;align-items:center}
+    .footer{padding:22px;text-align:center;color:var(--muted);font-size:14px;margin-top:36px}
+    /* Modal */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(2,6,23,0.45);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .18s}
+    .modal-backdrop.open{opacity:1;pointer-events:auto}
+    .modal{background:#fff;border-radius:12px;max-width:900px;width:94%;padding:18px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .close{background:#eee;border-radius:8px;padding:8px;border:0}
+    @media (max-width:880px){ .hero{grid-template-columns:1fr} .search input{width:120px} .modal{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo"><div class="mark">K</div>KURINJI'S</div>
+    <nav>
+      <a href="#">Women</a>
+      <a href="#">Collections</a>
+      <a href="#">Sale</a>
+    </nav>
+    <div class="controls">
+      <div class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M21 21l-4.35-4.35" stroke="#9CA3AF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><input id="q" placeholder="Search dresses, colors..."/></div>
+      <button class="btn" id="toggleFilters">Filters</button>
+      <button class="btn cart-btn" id="openCart">Cart <span class="cart-count" id="cartCount">0</span></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <h1>New season dresses — effortless, timeless.</h1>
+        <p class="muted">Shop curated styles — from casual daywear to evening statement pieces. Free shipping over ₹1500.</p>
+        <div class="filters" id="filtersRow">
+          <select id="sort">
+            <option value="featured">Featured</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+          </select>
+          <select id="sizeFilter">
+            <option value="all">All sizes</option>
+            <option>XS</option>
+            <option>S</option>
+            <option>M</option>
+            <option>L</option>
+            <option>XL</option>
+          </select>
+          <select id="colorFilter">
+            <option value="all">All colors</option>
+            <option>White</option>
+            <option>Green</option>
+            <option>Red</option>
+            <option>Purple</option>
+          </select>
+        </div>
+      </div>
+     <div style="display:flex;flex-direction:column;gap:12px;align-items:flex-end;">
+  <img src="images/Sai_Pallavi.jpg" alt="hero" 
+       style="width:320px;height:620px;object-fit:cover;border-radius:12px;box-shadow:0 8px 30px rgba(16,24,40,0.08)">
+  <!-- <small class="muted">Local hero image (from folder)</small> -->
+</div>
+    </section>
+
+    <section>
+      <div class="product-grid" id="productGrid">
+        <!-- products injected by JS -->
+      </div>
+    </section>
+
+    <div class="footer">© 2025 KURINJI'S — Built with a website</div>
+  </main>
+
+  <!-- Cart Drawer -->
+  <aside class="cart-drawer" id="cartDrawer" aria-hidden="true">
+    <h3>Your cart</h3>
+    <div id="cartItems"></div>
+    <div style="padding-top:10px;display:flex;justify-content:space-between;align-items:center">
+      <strong>Total:</strong>
+      <strong id="cartTotal">₹0</strong>
+    </div>
+    <div style="margin-top:12px;display:flex;gap:8px">
+      <button class="btn" id="checkout">Checkout</button>
+      <button class="close" id="clearCart">Clear</button>
+    </div>
+  </aside>
+
+  <!-- Modal -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true" id="productModal">
+      <div>
+        <img id="modalImg" src="" alt="product" style="width:100%;height:420px;object-fit:cover;border-radius:10px">
+      </div>
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:start"><div>
+          <h2 id="modalTitle">Title</h2>
+          <div class="muted" id="modalCategory">Category</div>
+        </div>
+        <button class="close" id="closeModal">✕</button></div>
+        <p class="muted" id="modalDesc">Description</p>
+        <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center"><div class="price" id="modalPrice">₹0</div><div class="muted">Sizes: <span id="modalSizes">S, M, L</span></div></div>
+        <div style="margin-top:16px;display:flex;gap:8px"><button class="btn" id="addToCartModal">Add to cart</button><button class="close" id="favBtn">♡ Save</button></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Sample product data
+    const products = [
+    {id:1,title:'Floral maxi',price:2499,category:'Evening',color:'Purple',sizes:['S','M','L'],img:'images/floral_maxi.jpg',desc:'Elegant satin midi dress with a bias cut that flatters every figure.'},
+    {id:2,title:'Long dress',price:1299,category:'Casual',color:'Green',sizes:['XS','S','M','L'],img:'images/long_dress.jpg',desc:'Breathable linen shirt dress perfect for warm days.'},
+    {id:3,title:'Printed Maxi',price:2999,category:'Evening',color:'White',sizes:['S','M','L','XL'],img:'images/printed_maxi.jpg',desc:'Classic black wrap maxi that transitions from day to night.'},
+    {id:4,title:'White Floral',price:1799,category:'Daywear',color:'White',sizes:['XS','S','M'],img:'images/white_floral.jpg',desc:'Lightweight sundress with playful floral print.'},
+    {id:5,title:'White maxi',price:1599,category:'Workwear',color:'White',sizes:['S','M','L'],img:'images/white_maxi.jpg',desc:'Crisp shirt dress with a tailored silhouette.'},
+    {id:6,title:'Wine maxi',price:3499,category:'Party',color:'Red',sizes:['S','M'],img:'images/wine_maxi.jpg',desc:'Sparkle all night in this sequin mini dress.'}
+  ];
+
+    // App state
+    let state = {cart:{}}
+
+    // Utilities
+    const formatINR = v => '₹' + Number(v).toLocaleString('en-IN');
+
+    // Render products
+    const grid = document.getElementById('productGrid');
+    function renderProducts(list){
+      grid.innerHTML = '';
+      list.forEach(p=>{
+        const card = document.createElement('div'); card.className='card';
+        card.innerHTML = `
+          <img src="${p.img}" alt="${p.title}">
+          <div class="meta"><div><div class="title">${p.title}</div><div class="muted">${p.category} • ${p.color}</div></div><div class="price">${formatINR(p.price)}</div></div>
+          <div class="actions"><button class="btn" data-id="${p.id}">Add to cart</button><button class="close" data-view="${p.id}">View</button></div>
+        `;
+        grid.appendChild(card);
+      })
+    }
+    renderProducts(products);
+
+    // Search, sort, filters
+    const q = document.getElementById('q');
+    const sort = document.getElementById('sort');
+    const sizeFilter = document.getElementById('sizeFilter');
+    const colorFilter = document.getElementById('colorFilter');
+
+    function applyFilters(){
+      const term = q.value.trim().toLowerCase();
+      let out = products.filter(p=> (p.title+ ' '+p.category+' '+p.color).toLowerCase().includes(term));
+      if(sizeFilter.value!=='all') out = out.filter(p=> p.sizes.includes(sizeFilter.value));
+      if(colorFilter.value!=='all') out = out.filter(p=> p.color.toLowerCase()===colorFilter.value.toLowerCase());
+      if(sort.value==='price-asc') out.sort((a,b)=>a.price-b.price);
+      if(sort.value==='price-desc') out.sort((a,b)=>b.price-a.price);
+      renderProducts(out);
+    }
+    q.addEventListener('input', applyFilters);
+    sort.addEventListener('change', applyFilters);
+    sizeFilter.addEventListener('change', applyFilters);
+    colorFilter.addEventListener('change', applyFilters);
+
+    // Cart logic
+    const cartCount = document.getElementById('cartCount');
+    const cartDrawer = document.getElementById('cartDrawer');
+    const cartItemsEl = document.getElementById('cartItems');
+    const cartTotalEl = document.getElementById('cartTotal');
+
+    function updateCartUI(){
+      const items = Object.values(state.cart);
+      cartItemsEl.innerHTML = '';
+      let total = 0; let qty=0;
+      items.forEach(it=>{
+        qty += it.qty; total += it.qty * it.price;
+        const div = document.createElement('div'); div.className='cart-item';
+        div.innerHTML = `<img src="${it.img}" alt="${it.title}"><div style=\"flex:1\"><div style=\"font-weight:700\">${it.title}</div><div class=\"muted\">${it.color} • ${it.size || 'M'}</div></div><div class=\"qty\"><button data-op=\"-\" data-id=\"${it.id}\">-</button><div>${it.qty}</div><button data-op=\"+\" data-id=\"${it.id}\">+</button></div>`;
+        cartItemsEl.appendChild(div);
+      });
+      cartCount.textContent = qty;
+      cartTotalEl.textContent = formatINR(total);
+      if(items.length===0) cartItemsEl.innerHTML = '<div class="muted">Your cart is empty.</div>';
+    }
+
+    document.body.addEventListener('click', e=>{
+      // Add to cart from grid
+      if(e.target.matches('.card .btn')){
+        const id = +e.target.dataset.id; addToCart(id);
+      }
+      // Open view modal
+      if(e.target.matches('.card .close')){
+        const id = +e.target.dataset.view; openModal(id);
+      }
+      // Cart open
+      if(e.target.id==='openCart'){
+        cartDrawer.classList.toggle('open');
+      }
+      // Cart qty buttons
+      if(e.target.dataset.op){
+        const id = +e.target.dataset.id; const op = e.target.dataset.op;
+        if(op==='+') state.cart[id].qty +=1; else { state.cart[id].qty -=1; if(state.cart[id].qty<=0) delete state.cart[id]; }
+        updateCartUI();
+      }
+      if(e.target.id==='clearCart'){
+        state.cart = {}; updateCartUI();
+      }
+      if(e.target.id==='checkout'){
+        alert('Checkout demo — integrate a payment gateway in production.');
+      }
+    })
+
+    function addToCart(id, opts={}){
+      const p = products.find(x=>x.id===id); if(!p) return;
+      const key = id;
+      if(state.cart[key]) state.cart[key].qty += 1;
+      else state.cart[key] = {id:p.id,title:p.title,price:p.price,img:p.img,qty:1,color:p.color,size:opts.size||p.sizes[0]};
+      updateCartUI();
+      cartDrawer.classList.add('open');
+    }
+
+    // Modal
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    const modalImg = document.getElementById('modalImg');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalDesc = document.getElementById('modalDesc');
+    const modalPrice = document.getElementById('modalPrice');
+    const modalSizes = document.getElementById('modalSizes');
+    let activeProduct = null;
+
+    function openModal(id){
+      const p = products.find(x=>x.id===id); if(!p) return;
+      activeProduct = p;
+      modalImg.src = p.img; modalTitle.textContent = p.title; modalDesc.textContent = p.desc; modalPrice.textContent = formatINR(p.price); modalSizes.textContent = p.sizes.join(', ');
+      modalBackdrop.classList.add('open');
+    }
+    document.getElementById('closeModal').addEventListener('click', ()=> modalBackdrop.classList.remove('open'));
+    modalBackdrop.addEventListener('click', e=>{ if(e.target===modalBackdrop) modalBackdrop.classList.remove('open') });
+    document.getElementById('addToCartModal').addEventListener('click', ()=>{ if(activeProduct){ addToCart(activeProduct.id); modalBackdrop.classList.remove('open'); } });
+
+    // Initial UI
+    updateCartUI();
+  </script>
+</body>
+</html>
